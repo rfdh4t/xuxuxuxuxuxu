@@ -1,0 +1,496 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>天气预报</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: linear-gradient(135deg, #a8c5e8 0%, #7ba3d4 50%, #5a8bc2 100%);
+            min-height: 100vh;
+            color: #1a1a2e;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            color: rgba(26, 26, 46, 0.6);
+            font-size: 1.1rem;
+        }
+
+        .search-bar {
+            max-width: 600px;
+            margin: 0 auto 2rem;
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .search-input-wrapper {
+            flex: 1;
+            position: relative;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(26, 26, 46, 0.5);
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.75rem 1rem 0.75rem 2.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 0.75rem;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(16px);
+            font-size: 1.1rem;
+            transition: all 0.2s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(90, 139, 194, 0.25);
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 0.75rem;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: #5a8bc2;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #4a7bb2;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 1rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .current-weather {
+            display: flex;
+            flex-direction: column;
+            md:flex-row;
+            align-items: center;
+            justify-content: space-between;
+            gap: 2rem;
+        }
+
+        .weather-main {
+            text-align: center;
+        }
+
+        .city-name {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .weather-desc {
+            color: rgba(26, 26, 46, 0.6);
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+        }
+
+        .temp-display {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        .temperature {
+            font-size: 4rem;
+            font-weight: 300;
+        }
+
+        .weather-icon {
+            font-size: 3.5rem;
+        }
+
+        .weather-details {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            width: 100%;
+        }
+
+        .detail-item {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(8px);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .detail-icon {
+            color: #5a8bc2;
+        }
+
+        .detail-label {
+            font-size: 0.85rem;
+            color: rgba(26, 26, 46, 0.6);
+        }
+
+        .detail-value {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .forecast-section h3 {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+
+        .forecast-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 0.75rem;
+        }
+
+        .forecast-item {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(8px);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            text-align: center;
+            transition: all 0.25s;
+        }
+
+        .forecast-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        }
+
+        .forecast-day {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .forecast-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .forecast-condition {
+            font-size: 0.9rem;
+            color: rgba(26, 26, 46, 0.6);
+            margin-bottom: 0.5rem;
+        }
+
+        .forecast-temp {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .temp-high {
+            font-weight: 600;
+        }
+
+        .temp-low {
+            color: rgba(26, 26, 46, 0.6);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+        }
+
+        .empty-state p {
+            font-size: 1.2rem;
+            color: rgba(26, 26, 46, 0.6);
+        }
+
+        @media (min-width: 768px) {
+            .current-weather {
+                flex-direction: row;
+            }
+
+            .weather-main {
+                text-align: left;
+            }
+
+            .temp-display {
+                justify-content: flex-start;
+            }
+
+            .weather-details {
+                width: auto;
+            }
+        }
+
+        @media (max-width: 767px) {
+            header h1 {
+                font-size: 2rem;
+            }
+
+            .search-bar {
+                flex-direction: column;
+            }
+
+            .temperature {
+                font-size: 3rem;
+            }
+
+            .weather-icon {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>天气预报</h1>
+            <p>实时天气查询与未来预报</p>
+        </header>
+
+        <div class="search-bar">
+            <div class="search-input-wrapper">
+                <span class="search-icon">🔍</span>
+                <input type="text" class="search-input" id="cityInput" placeholder="搜索城市...">
+            </div>
+            <button class="btn btn-primary" id="searchBtn">
+                <span>🔍</span>
+                <span>搜索</span>
+            </button>
+            <button class="btn btn-secondary" id="locationBtn" title="使用当前位置">
+                <span>📍</span>
+            </button>
+        </div>
+
+        <div id="weatherContent"></div>
+    </div>
+
+    <script>
+        // Mock data
+        const mockCities = [
+            { name: '北京', country: '中国' },
+            { name: '上海', country: '中国' },
+            { name: '广州', country: '中国' },
+            { name: '深圳', country: '中国' },
+            { name: '杭州', country: '中国' },
+            { name: '成都', country: '中国' },
+            { name: '南京', country: '中国' },
+            { name: '武汉', country: '中国' },
+        ];
+
+        const weatherConditions = ['晴', '多云', '阴', '小雨', '中雨'];
+        const weatherIcons = {
+            '晴': '☀️',
+            '多云': '⛅',
+            '阴': '☁️',
+            '小雨': '🌦️',
+            '中雨': '🌧️',
+            '大雨': '⛈️',
+            '雷阵雨': '⚡',
+            '雪': '❄️',
+            '雾': '🌫️',
+        };
+
+        function generateMockWeather(city) {
+            const condition = weatherConditions[Math.floor(Math.random() * weatherConditions.length)];
+            return {
+                city,
+                temperature: Math.floor(Math.random() * 20) + 15,
+                condition,
+                humidity: Math.floor(Math.random() * 40) + 40,
+                windSpeed: Math.floor(Math.random() * 20) + 5,
+                description: `${condition}，适宜出行`,
+            };
+        }
+
+        function generateMockForecast() {
+            const days = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+            return days.map(() => ({
+                day: days[Math.floor(Math.random() * days.length)],
+                high: Math.floor(Math.random() * 10) + 25,
+                low: Math.floor(Math.random() * 10) + 15,
+                condition: weatherConditions[Math.floor(Math.random() * weatherConditions.length)],
+            }));
+        }
+
+        function renderCurrentWeather(data) {
+            return `
+                <div class="glass-card">
+                    <div class="current-weather">
+                        <div class="weather-main">
+                            <h2 class="city-name">${data.city}</h2>
+                            <p class="weather-desc">${data.description}</p>
+                            <div class="temp-display">
+                                <span class="temperature">${data.temperature}°</span>
+                                <span class="weather-icon">${weatherIcons[data.condition] || '🌤️'}</span>
+                            </div>
+                        </div>
+                        <div class="weather-details">
+                            <div class="detail-item">
+                                <span class="detail-icon">💧</span>
+                                <div>
+                                    <div class="detail-label">湿度</div>
+                                    <div class="detail-value">${data.humidity}%</div>
+                                </div>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-icon">💨</span>
+                                <div>
+                                    <div class="detail-label">风速</div>
+                                    <div class="detail-value">${data.windSpeed} km/h</div>
+                                </div>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-icon">🌡️</span>
+                                <div>
+                                    <div class="detail-label">体感</div>
+                                    <div class="detail-value">${data.temperature + 2}°</div>
+                                </div>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-icon">☁️</span>
+                                <div>
+                                    <div class="detail-label">云量</div>
+                                    <div class="detail-value">${Math.round(data.humidity * 0.8)}%</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderForecast(forecast) {
+            const forecastItems = forecast.map(day => `
+                <div class="forecast-item">
+                    <div class="forecast-day">${day.day}</div>
+                    <div class="forecast-icon">${weatherIcons[day.condition] || '🌤️'}</div>
+                    <div class="forecast-condition">${day.condition}</div>
+                    <div class="forecast-temp">
+                        <span class="temp-high">${day.high}°</span>
+                        <span class="temp-low">${day.low}°</span>
+                    </div>
+                </div>
+            `).join('');
+
+            return `
+                <div class="glass-card forecast-section">
+                    <h3>未来7天预报</h3>
+                    <div class="forecast-grid">
+                        ${forecastItems}
+                    </div>
+                </div>
+            `;
+        }
+
+        function fetchWeather(city) {
+            const weatherContent = document.getElementById('weatherContent');
+            weatherContent.innerHTML = '<div class="glass-card"><p style="text-align:center;">加载中...</p></div>';
+
+            setTimeout(() => {
+                const weather = generateMockWeather(city);
+                const forecast = generateMockForecast();
+
+                weatherContent.innerHTML = renderCurrentWeather(weather) + renderForecast(forecast);
+
+                // Save to localStorage
+                localStorage.setItem('lastSearchedCity', city);
+            }, 800);
+        }
+
+        // Event listeners
+        document.getElementById('searchBtn').addEventListener('click', () => {
+            const city = document.getElementById('cityInput').value.trim();
+            if (city) {
+                fetchWeather(city);
+            }
+        });
+
+        document.getElementById('cityInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                const city = e.target.value.trim();
+                if (city) {
+                    fetchWeather(city);
+                }
+            }
+        });
+
+        document.getElementById('locationBtn').addEventListener('click', () => {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    () => {
+                        fetchWeather('当前位置');
+                    },
+                    () => {
+                        alert('无法获取位置信息');
+                    }
+                );
+            } else {
+                alert('浏览器不支持地理位置功能');
+            }
+        });
+
+        // Load saved city on mount
+        window.addEventListener('load', () => {
+            const savedCity = localStorage.getItem('lastSearchedCity');
+            const cityToLoad = savedCity || '北京';
+            document.getElementById('cityInput').value = cityToLoad;
+            fetchWeather(cityToLoad);
+        });
+    </script>
+</body>
+</html>
